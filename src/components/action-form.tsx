@@ -2,13 +2,11 @@
 
 import { useActionState, useEffect, useRef, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
-import type { ActionState } from "@/app/actions";
 import { Button, type ButtonProps } from "@/components/ui/button";
+import type { ActionState, Command } from "@/lib/data/commands";
 import { cn } from "@/lib/utils";
 
-type Action = (state: ActionState, fd: FormData) => Promise<ActionState>;
-
-/** Rückmeldung einer Server Action (Erfolg oder Fehler). */
+/** Rückmeldung eines Befehls (Erfolg oder Fehler). */
 export function ActionMessage({ state, className }: { state: ActionState; className?: string }) {
   if (!state) return null;
   return (
@@ -25,7 +23,7 @@ export function ActionMessage({ state, className }: { state: ActionState; classN
   );
 }
 
-/** Submit-Button, der sich während der laufenden Action selbst deaktiviert. */
+/** Submit-Button, der sich während des laufenden Befehls selbst deaktiviert. */
 export function SubmitButton({
   children,
   pendingText,
@@ -41,7 +39,7 @@ export function SubmitButton({
 }
 
 /**
- * Formular, das eine Server Action ausführt und deren Meldung anzeigt.
+ * Formular, das einen Befehl ausführt und dessen Meldung anzeigt.
  * `fields` werden als Hidden-Inputs mitgeschickt.
  */
 export function ActionForm({
@@ -52,14 +50,14 @@ export function ActionForm({
   resetOnSuccess,
   confirm,
 }: {
-  action: Action;
+  action: Command;
   fields?: Record<string, string | number>;
   children: ReactNode;
   className?: string;
   resetOnSuccess?: boolean;
   confirm?: string;
 }) {
-  const [state, formAction] = useActionState(action, null);
+  const [state, formAction] = useActionState((_: ActionState, fd: FormData) => action(fd), null);
   const ref = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
@@ -83,7 +81,7 @@ export function ActionForm({
   );
 }
 
-/** Ein einzelner Button, der eine Server Action auslöst. */
+/** Ein einzelner Button, der einen Befehl auslöst. */
 export function ActionButton({
   action,
   fields,
@@ -92,7 +90,7 @@ export function ActionButton({
   formClassName,
   ...buttonProps
 }: {
-  action: Action;
+  action: Command;
   fields?: Record<string, string | number>;
   confirm?: string;
   formClassName?: string;

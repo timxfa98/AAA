@@ -1,5 +1,7 @@
+"use client";
+
 import { LogIn, UserCheck } from "lucide-react";
-import { forgetMeAction, quickJoinAction, signUpAction } from "@/app/actions";
+import { useData } from "@/components/data-provider";
 import { ActionButton, ActionForm, SubmitButton } from "@/components/action-form";
 import { RegistrationBadge } from "@/components/status-badges";
 import { Input, Label, Select } from "@/components/ui/input";
@@ -21,6 +23,7 @@ export function SignupPanel({
   myStatus: RegistrationStatus | null;
   open: boolean;
 }) {
+  const { commands } = useData();
   if (!open) {
     return <p className="text-sm text-ice-300/70">Die Anmeldung für diesen Abend ist geschlossen.</p>;
   }
@@ -40,7 +43,7 @@ export function SignupPanel({
           {others.map((s) => (
             <ActionButton
               key={s}
-              action={quickJoinAction}
+              action={commands.quickJoin}
               fields={{ eveningId, status: s }}
               variant={s === "angemeldet" ? "gold" : s === "abgemeldet" ? "destructive" : "outline"}
               size={s === "angemeldet" ? "lg" : "default"}
@@ -57,7 +60,7 @@ export function SignupPanel({
             </ActionButton>
           ))}
         </div>
-        <ActionButton action={forgetMeAction} variant="ghost" size="sm">
+        <ActionButton action={commands.forgetMe} variant="ghost" size="sm">
           Nicht {me.name}?
         </ActionButton>
       </div>
@@ -65,7 +68,7 @@ export function SignupPanel({
   }
 
   return (
-    <ActionForm action={signUpAction} fields={{ eveningId }} className="space-y-3">
+    <ActionForm action={commands.signUp} fields={{ eveningId }} className="space-y-3">
           <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
             <div>
               <Label htmlFor={`name-${eveningId}`}>Summoner Name</Label>

@@ -56,11 +56,11 @@ SQL: `supabase/migrations/0001_init.sql` (inkl. Trigger für § 6 und Spielsperr
 | Rolle | Identifikation | Rechte |
 | --- | --- | --- |
 | Gast | – | Dashboard, Abende, Regelwerk, Statistik ansehen |
-| Spieler | Signiertes Cookie nach Einschreibung | zusätzlich: sich selbst ein-/austragen, Status ändern |
-| Organisator | Passwort `ORGANIZER_PASSWORD` | Abende anlegen/starten/beenden, Anmeldung öffnen/schließen, Spieler verwalten, Ergebnisse erfassen |
-| Administrator | Passwort `ADMIN_PASSWORD` | wie Organisator + Abende löschen |
+| Spieler | Zufällige Geräte-ID im localStorage; in der DB nur als SHA-256-Hash (`player_devices`) | zusätzlich: sich selbst ein-/austragen, Status ändern (`sign_up`, `set_my_status`) |
+| Organisator | Supabase-Auth-Konto mit Eintrag `staff.role = 'organizer'` | Abende anlegen/starten/beenden, Anmeldung öffnen/schließen, Spieler verwalten, Ergebnisse erfassen |
+| Administrator | `staff.role = 'admin'` | wie Organisator + Abende löschen |
 
-Cookies sind HMAC-signiert (`SESSION_SECRET`), `httpOnly`, `sameSite=lax`, in Produktion `secure`.
+Die Rechte werden per Row Level Security erzwungen (Seite ist statisch, der Anon-Key öffentlich).
 
 ## 6. Seiten
 
@@ -68,30 +68,28 @@ Cookies sind HMAC-signiert (`SESSION_SECRET`), `httpOnly`, `sameSite=lax`, in Pr
 | --- | --- |
 | `/` | Hero, nächster Abend (Spieler x/5, Fortschritt, Ein-Klick-Einschreibung), AAA-Status, Kennzahlen, Regeln, Bilanz |
 | `/abende` | Alle Abende (kommend + Historie) |
-| `/abende/[id]` | Einschreibung, Gruppen, AAA-Status je Gruppe, Spielhistorie, Organisator-Werkzeuge |
+| `/abend/?id=<uuid>` | Einschreibung, Gruppen, AAA-Status je Gruppe, Spielhistorie, Organisator-Werkzeuge |
 | `/regeln` | Vollständiges Regelwerk § 1–7 |
 | `/statistik` | Globale Kennzahlen, Erfolgsquote pro Spieler, Serienliste |
 | `/organisator` | Login, Abend planen |
 
-## 7. Server Actions (API)
+## 7. Aktionen & Datenbank-API
 
-Alle Mutationen sind Server Actions in `src/app/actions.ts`, validiert mit Zod (`src/lib/validation.ts`) und liefern
-`{ ok, message }`.
+Die Seite ist ein statischer Export (GitHub Pages). Aktionen laufen im Browser
+(`src/lib/data/commands.ts`): Zod-Validierung → Regelprüfung → Schreiben über Supabase → Neu laden.
 
-| Action | Rolle | Wirkung |
+| Aktion | Rolle | Datenbank-Zugriff |
 | --- | --- | --- |
-| `signUpAction` | alle | Name + Status eintragen, Spieler-Cookie setzen |
-| `quickJoinAction` | Spieler | eigenen Status setzen (Ein-Klick) |
-| `forgetMeAction` | Spieler | Spieler-Cookie löschen |
-| `loginAction` / `logoutAction` | – | Organisator-Sitzung |
-| `createEveningAction` | Orga | Abend anlegen (Datum ≥ heute, Start ≥ 18:00, ein Abend pro Datum) |
-| `toggleRegistrationAction` | Orga | Anmeldung öffnen/schließen |
-| `startEveningAction` | Orga | Abend starten (18-Uhr-Regel) |
-| `recordGameAction` | Orga | Sieg/Niederlage für Gruppe erfassen; Typ automatisch |
-| `undoLastGameAction` | Orga | letztes Spiel einer Gruppe löschen |
-| `addPlayerAction` / `setPlayerStatusAction` / `removePlayerAction` | Orga | Spieler verwalten |
-| `closeEveningAction` / `reopenEveningAction` | Orga | Abend beenden / wieder öffnen |
-| `deleteEveningAction` | Admin | Abend inkl. Daten löschen |
+| Einschreiben | alle | RPC `sign_up(evening, name, status, device)` |
+| Ein-Klick / Austragen | Spieler | RPC `set_my_status(evening, player, status, device)` |
+| Login / Logout | Orga | Supabase Auth, Rolle über RPC `my_role()` |
+| Abend anlegen / öffnen / schließen / starten / beenden | Orga | `evenings` insert/update (RLS `is_staff()`, Trigger § 6) |
+| Abend löschen | Admin | `evenings` delete (RLS `is_admin()`) |
+| Spieler hinzufügen | Orga | RPC `staff_add_player(evening, name, status)` |
+| Status ändern / Spieler entfernen | Orga | `registrations` update/delete |
+| Spiel erfassen / rückgängig | Orga | `games` insert (Trigger: gestartet, `seq` lückenlos, kein Spiel nach Sieg) / delete |
+
+Ohne Supabase-Konfiguration nutzt die App eine Demo-Datenquelle im localStorage mit denselben Prüfungen.
 
 ## 8. Design
 
@@ -113,12 +111,13 @@ dezente Hover-Glows, Schneefall-Overlay (deaktiviert bei `prefers-reduced-motion
 - [x] AAA wird nach einem Sieg abgeschlossen
 - [x] Regelwerk jederzeit einsehbar
 - [x] Ergebnisse werden dauerhaft gespeichert (Supabase)
+- [x] Erreichbar über GitHub Pages (automatisches Deployment per GitHub Actions)
 
 Die Fachregeln sind in `src/lib/aaa.test.ts` abgedeckt (`npm test`).
 
 ## 10. Roadmap
 
-**Phase 2 – Erweiterungen:** Login mit Supabase Auth und Benutzerprofile (Profilbild, persönliche Rekorde),
+**Phase 2 – Erweiterungen:** Spieler-Login und Benutzerprofile, Live-Updates per Supabase Realtime (Profilbild, persönliche Rekorde),
 Administratorbereich (Spieler umbenennen/zusammenführen, Rollen vergeben), manuelle Gruppeneinteilung,
 erweiterte Abend-Historie.
 

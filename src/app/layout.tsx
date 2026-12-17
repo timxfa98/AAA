@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Cinzel, Inter } from "next/font/google";
+import { DataProvider } from "@/components/data-provider";
+import { StatusBanner } from "@/components/session-ui";
 import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
 
@@ -22,8 +24,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="de" className={`${inter.variable} ${cinzel.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col font-sans">
         <div className="snowfall" aria-hidden />
-        <SiteHeader />
-        <main className="relative z-10 mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:py-10">{children}</main>
+        <DataProvider>
+          <SiteHeader />
+          <main className="relative z-10 mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:py-10">
+            <StatusBanner />
+            {children}
+          </main>
+        </DataProvider>
         <footer className="relative z-10 border-t border-abyss-700/60 py-6 text-center text-xs uppercase tracking-[0.2em] text-ice-300/50">
           ARAM Night · Unofficial Community Project
           <span className="mt-1 block normal-case tracking-normal text-ice-300/35">

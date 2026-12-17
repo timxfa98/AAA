@@ -1,20 +1,8 @@
 import { Swords } from "lucide-react";
 import Link from "next/link";
-import { Suspense } from "react";
 import { Badge } from "@/components/ui/badge";
-import { getSession } from "@/lib/auth";
-import { ROLE_LABEL } from "@/lib/types";
 import { NavLinks } from "./nav-links";
-
-async function SessionBadge() {
-  const session = await getSession();
-  if (session.role === "guest") return null;
-  return (
-    <Badge variant={session.staffRole ? "gold" : "hextech"} className="hidden sm:inline-flex">
-      {ROLE_LABEL[session.role]}
-    </Badge>
-  );
-}
+import { SessionBadge } from "./session-ui";
 
 export function SiteHeader() {
   return (
@@ -29,9 +17,7 @@ export function SiteHeader() {
           </span>
         </Link>
         <div className="ml-auto flex items-center gap-3">
-          <Suspense fallback={null}>
-            <SessionBadge />
-          </Suspense>
+          <SessionBadge />
           <Badge variant="win" pulse className="hidden md:inline-flex">
             Community Online
           </Badge>

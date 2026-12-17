@@ -1,5 +1,7 @@
+"use client";
+
 import { Shield, UserMinus, Users } from "lucide-react";
-import { removePlayerAction, setPlayerStatusAction } from "@/app/actions";
+import { useData } from "@/components/data-provider";
 import { ActionButton } from "@/components/action-form";
 import { RegistrationBadge } from "@/components/status-badges";
 import { Badge } from "@/components/ui/badge";
@@ -7,7 +9,7 @@ import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import type { Group } from "@/lib/aaa";
 import { MAX_GROUP_SIZE } from "@/lib/config";
-import type { RegistrationView } from "@/lib/services";
+import type { RegistrationView } from "@/lib/views";
 import { cn } from "@/lib/utils";
 
 function PlayerRow({
@@ -22,6 +24,7 @@ function PlayerRow({
   me: string | null;
 }) {
   const { player, registration } = view;
+  const { commands } = useData();
   return (
     <li
       className={cn(
@@ -41,7 +44,7 @@ function PlayerRow({
         <div className="flex gap-1">
           {registration.status !== "angemeldet" && (
             <ActionButton
-              action={setPlayerStatusAction}
+              action={commands.setPlayerStatus}
               fields={{ eveningId, playerId: player.id, status: "angemeldet" }}
               size="sm"
               variant="ghost"
@@ -52,7 +55,7 @@ function PlayerRow({
           )}
           {registration.status !== "abgemeldet" && (
             <ActionButton
-              action={setPlayerStatusAction}
+              action={commands.setPlayerStatus}
               fields={{ eveningId, playerId: player.id, status: "abgemeldet" }}
               size="sm"
               variant="ghost"
@@ -62,7 +65,7 @@ function PlayerRow({
             </ActionButton>
           )}
           <ActionButton
-            action={removePlayerAction}
+            action={commands.removePlayer}
             fields={{ eveningId, playerId: player.id }}
             size="sm"
             variant="destructive"

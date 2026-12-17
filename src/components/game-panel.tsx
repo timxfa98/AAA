@@ -1,5 +1,7 @@
+"use client";
+
 import { Undo2 } from "lucide-react";
-import { recordGameAction, undoLastGameAction } from "@/app/actions";
+import { useData } from "@/components/data-provider";
 import { ActionButton } from "@/components/action-form";
 import { GameTypeBadge, ResultBadge } from "@/components/status-badges";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
@@ -22,6 +24,7 @@ export function GamePanel({
   manage: boolean;
   showGroup: boolean;
 }) {
+  const { commands } = useData();
   const next = series.nextGameType;
   const fields = { eveningId, groupNo: series.groupNo };
   return (
@@ -62,10 +65,10 @@ export function GamePanel({
               </p>
               {canRecord ? (
                 <div className="flex flex-wrap gap-2">
-                  <ActionButton action={recordGameAction} fields={{ ...fields, result: "win" }} variant="win" size="lg">
+                  <ActionButton action={commands.recordGame} fields={{ ...fields, result: "win" }} variant="win" size="lg">
                     Sieg
                   </ActionButton>
-                  <ActionButton action={recordGameAction} fields={{ ...fields, result: "loss" }} variant="loss" size="lg">
+                  <ActionButton action={commands.recordGame} fields={{ ...fields, result: "loss" }} variant="loss" size="lg">
                     Niederlage
                   </ActionButton>
                 </div>
@@ -78,7 +81,7 @@ export function GamePanel({
           )}
           {series.games.length > 0 && (
             <ActionButton
-              action={undoLastGameAction}
+              action={commands.undoLastGame}
               fields={fields}
               variant="ghost"
               size="sm"

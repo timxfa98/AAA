@@ -21,7 +21,9 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - Verbindliche Fachspezifikation: `SPECIFICATION.md`; Installation/Betrieb: `README.md`.
 - Spielregeln (18-Uhr-Regel, Warm-ARAM, AAA-Abschluss, Gruppen) liegen als reine Funktionen in `src/lib/aaa.ts` und
   `src/lib/time.ts` und sind in `src/lib/aaa.test.ts` getestet. Regeländerungen immer dort und mit Test.
-- Mutationen nur über Server Actions in `src/app/actions.ts` (Zod-Validierung + Rollenprüfung).
-- Datenzugriff nur über das Repository in `src/lib/db/` (Supabase oder lokale JSON-Datei); Schemaänderungen als neue
-  Datei in `supabase/migrations/`.
+- Die App ist ein statischer Export für GitHub Pages (`output: "export"`): keine Server Actions, keine
+  Route Handlers, kein `cookies()`, keine dynamischen Routen-Segmente (Detailseiten über Query-Parameter).
+- Aktionen laufen im Browser über `src/lib/data/commands.ts`; Datenzugriff nur über `src/lib/data/`
+  (Supabase oder Demo/localStorage). Jede Regel/Berechtigung MUSS zusätzlich in der Datenbank erzwungen werden
+  (RLS, Trigger, RPC) – der Anon-Key ist öffentlich. Schemaänderungen als neue Datei in `supabase/migrations/`.
 - Vor dem Commit: `npm test`, `npm run lint`, `npm run build`.

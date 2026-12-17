@@ -1,50 +1,52 @@
+"use client";
+
 import { CalendarClock, Lock, Play, Unlock, UserPlus } from "lucide-react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import { Suspense } from "react";
-import {
-  addPlayerAction,
-  closeEveningAction,
-  deleteEveningAction,
-  reopenEveningAction,
-  startEveningAction,
-  toggleRegistrationAction,
-} from "@/app/actions";
+import { useSearchParams } from "next/navigation";
 import { AaaStatusCard } from "@/components/aaa-status-card";
 import { ActionButton, ActionForm, SubmitButton } from "@/components/action-form";
+import { useData } from "@/components/data-provider";
 import { GamePanel } from "@/components/game-panel";
 import { GroupList } from "@/components/group-list";
-import { PageSkeleton } from "@/components/skeleton";
+import { WhenReady } from "@/components/session-ui";
 import { SignupPanel } from "@/components/signup-panel";
 import { EveningStatusBadge } from "@/components/status-badges";
 import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Label, Select } from "@/components/ui/input";
-import { canManage, getSession, isAdmin } from "@/lib/auth";
-import { getEveningView, getPlayer } from "@/lib/services";
 import { formatDateDE, formatTimeDE } from "@/lib/time";
-import { idSchema } from "@/lib/validation";
+import { buildEveningView, myRegistrationStatus } from "@/lib/views";
 
-export default function EveningPage({ params }: PageProps<"/abende/[id]">) {
+export function EveningDetailView() {
   return (
-    <Suspense fallback={<PageSkeleton />}>
-      <EveningContent params={params} />
-    </Suspense>
+    <WhenReady>
+      <EveningDetail />
+    </WhenReady>
   );
 }
 
-async function EveningContent({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  if (!idSchema.safeParse(id).success) notFound();
-  const [view, session] = await Promise.all([getEveningView(id), getSession()]);
-  if (!view) notFound();
-  const me = await getPlayer(session.playerId);
-  const manage = canManage(session);
-  const { evening, gate, status } = view;
-  const myStatus =
-    [...view.groups.flatMap((g) => g.members), ...view.maybe, ...view.declined].find(
-      (v) => v.player.id === me?.id,
-    )?.registration.status ?? null;
+function NotFoundCard() {
+  return (
+    <Card className="py-10 text-center">
+      <p className="font-display text-2xl text-gold-100">Abend nicht gefunden</p>
+      <p className="mt-2 text-ice-300/80">Dieser ARAM-Abend existiert nicht (mehr).</p>
+      <Link href="/abende/" className={buttonVariants({ variant: "gold", className: "mt-5" })}>
+        Alle Abende
+      </Link>
+    </Card>
+  );
+}
+
+function EveningDetail() {
+  const id = useSearchParams().get("id");
+  const { snapshot, now, me, staffRole, commands } = useData();
+  const evening = snapshot.evenings.find((e) => e.id === id);
+  if (!evening) return <NotFoundCard />;
+
+  const view = buildEveningView(snapshot, evening, now);
+  const manage = staffRole !== null;
+  const { gate, status } = view;
   const multi = view.series.length > 1;
   const recordBlocked = evening.closedAt
     ? "Der Abend ist beendet."
@@ -53,12 +55,13 @@ async function EveningContent({ params }: { params: Promise<{ id: string }> }) {
       : !evening.startedAt
         ? "Starte zuerst den Abend."
         : null;
+  const fields = { eveningId: evening.id };
 
   return (
     <div className="space-y-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <Link href="/abende" className="text-xs uppercase tracking-widest text-ice-300/60 hover:text-ice-100">
+          <Link href="/abende/" className="text-xs uppercase tracking-widest text-ice-300/60 hover:text-ice-100">
             ← Alle Abende
           </Link>
           <h1 className="mt-1 font-display text-3xl font-bold text-gold-gradient sm:text-4xl">{evening.title}</h1>
@@ -94,7 +97,7 @@ async function EveningContent({ params }: { params: Promise<{ id: string }> }) {
               <SignupPanel
                 eveningId={evening.id}
                 me={me}
-                myStatus={myStatus}
+                myStatus={myRegistrationStatus(view, me?.id ?? null)}
                 open={evening.registrationOpen && !evening.closedAt}
               />
             </Card>
@@ -125,7 +128,7 @@ async function EveningContent({ params }: { params: Promise<{ id: string }> }) {
             />
           ))}
 
-          {manage && (
+          {manage ? (
             <Card className="border-gold-700/70">
               <CardHeader>
                 <CardTitle>Organisator</CardTitle>
@@ -134,8 +137,8 @@ async function EveningContent({ params }: { params: Promise<{ id: string }> }) {
               <div className="space-y-4">
                 {!evening.startedAt && !evening.closedAt && (
                   <ActionButton
-                    action={startEveningAction}
-                    fields={{ eveningId: evening.id }}
+                    action={commands.startEvening}
+                    fields={fields}
                     variant="gold"
                     size="lg"
                     className="w-full"
@@ -149,7 +152,7 @@ async function EveningContent({ params }: { params: Promise<{ id: string }> }) {
                   <p className="text-sm text-ice-300/80">Gestartet um {formatTimeDE(evening.startedAt)} Uhr.</p>
                 )}
 
-                <ActionForm action={addPlayerAction} fields={{ eveningId: evening.id }} resetOnSuccess className="space-y-2">
+                <ActionForm action={commands.addPlayer} fields={fields} resetOnSuccess className="space-y-2">
                   <Label htmlFor="add-name">Spieler manuell hinzufügen</Label>
                   <div className="flex gap-2">
                     <Input id="add-name" name="name" required minLength={2} maxLength={32} placeholder="Summoner Name" />
@@ -167,22 +170,30 @@ async function EveningContent({ params }: { params: Promise<{ id: string }> }) {
                 <div className="flex flex-wrap gap-2 border-t border-abyss-600/60 pt-4">
                   {!evening.closedAt && (
                     <ActionButton
-                      action={toggleRegistrationAction}
-                      fields={{ eveningId: evening.id, open: String(!evening.registrationOpen) }}
+                      action={commands.toggleRegistration}
+                      fields={{ ...fields, open: String(!evening.registrationOpen) }}
                       variant="outline"
                       size="sm"
                     >
-                      {evening.registrationOpen ? <><Lock /> Anmeldung schließen</> : <><Unlock /> Anmeldung öffnen</>}
+                      {evening.registrationOpen ? (
+                        <>
+                          <Lock /> Anmeldung schließen
+                        </>
+                      ) : (
+                        <>
+                          <Unlock /> Anmeldung öffnen
+                        </>
+                      )}
                     </ActionButton>
                   )}
                   {evening.closedAt ? (
-                    <ActionButton action={reopenEveningAction} fields={{ eveningId: evening.id }} variant="outline" size="sm">
+                    <ActionButton action={commands.reopenEvening} fields={fields} variant="outline" size="sm">
                       Abend wieder öffnen
                     </ActionButton>
                   ) : (
                     <ActionButton
-                      action={closeEveningAction}
-                      fields={{ eveningId: evening.id }}
+                      action={commands.closeEvening}
+                      fields={fields}
                       variant="outline"
                       size="sm"
                       confirm="Abend wirklich beenden? (§ 1: eigentlich wird bis zum Sieg gespielt …)"
@@ -190,10 +201,10 @@ async function EveningContent({ params }: { params: Promise<{ id: string }> }) {
                       Abend beenden
                     </ActionButton>
                   )}
-                  {isAdmin(session) && (
+                  {staffRole === "admin" && (
                     <ActionButton
-                      action={deleteEveningAction}
-                      fields={{ eveningId: evening.id }}
+                      action={commands.deleteEvening}
+                      fields={fields}
                       variant="destructive"
                       size="sm"
                       confirm="Abend inkl. aller Anmeldungen und Ergebnisse endgültig löschen?"
@@ -204,10 +215,13 @@ async function EveningContent({ params }: { params: Promise<{ id: string }> }) {
                 </div>
               </div>
             </Card>
-          )}
-          {!manage && (
+          ) : (
             <p className="text-center text-xs text-ice-300/50">
-              Ergebnisse werden vom <Link href="/organisator" className="underline">Organisator</Link> erfasst.
+              Ergebnisse werden vom{" "}
+              <Link href="/organisator/" className="underline">
+                Organisator
+              </Link>{" "}
+              erfasst.
             </p>
           )}
         </section>
