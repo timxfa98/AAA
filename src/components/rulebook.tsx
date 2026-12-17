@@ -1,0 +1,58 @@
+import { Cog, Scale, ScrollText } from "lucide-react";
+import { RULES, RULES_MOTTO } from "@/lib/rules";
+
+export function Rulebook() {
+  const general = RULES.find((r) => r.paragraph === 7)!;
+  return (
+    <article className="hextech-frame relative overflow-hidden rounded-2xl p-6 sm:p-10">
+      <div className="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full bg-gold-500/10 blur-3xl" />
+      <header className="mb-8 text-center">
+        <ScrollText className="mx-auto mb-3 size-10 text-gold-400" />
+        <h1 className="font-display text-3xl font-bold tracking-wide text-gold-gradient sm:text-4xl">
+          Das AAA-Regelwerk
+        </h1>
+        <p className="mt-2 text-xs font-semibold uppercase tracking-[0.3em] text-ice-300/70">
+          Verbindlich für alle Teilnehmer
+        </p>
+      </header>
+
+      <ol className="space-y-6">
+        {RULES.filter((r) => r.paragraph !== 7).map((rule) => (
+          <li key={rule.paragraph} id={`p${rule.paragraph}`} className="scroll-mt-28">
+            <h2 className="font-display text-xl font-semibold text-gold-100">
+              <span className="text-gold-400">§ {rule.paragraph}</span> – {rule.title}
+            </h2>
+            <div className="mt-2 space-y-1.5 text-base leading-relaxed text-ice-100/90">
+              {rule.body.map((p) => (
+                <p key={p}>{p}</p>
+              ))}
+              {rule.list && (
+                <ul className="ml-5 list-disc space-y-1 marker:text-gold-400">
+                  {rule.list.map((x) => (
+                    <li key={x}>{x}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            {rule.enforced && (
+              <p className="mt-2 inline-flex items-center gap-2 rounded-md border border-hextech-500/40 bg-hextech-400/5 px-2.5 py-1 text-xs text-hextech-300">
+                <Cog className="size-3.5" /> Technisch durchgesetzt: {rule.enforced}
+              </p>
+            )}
+          </li>
+        ))}
+      </ol>
+
+      <div className="mt-8 border-t border-gold-700/50 pt-6">
+        <h2 className="flex items-center gap-2 font-display text-xl font-semibold text-gold-100">
+          <Scale className="size-5 text-gold-400" />
+          <span className="text-gold-400">§ 7</span> – {general.title}
+        </h2>
+        <p className="mt-2 text-base text-ice-100/90">{general.body[0]}</p>
+        <p className="mt-8 text-center font-display text-xl font-bold uppercase tracking-[0.25em] text-gold-gradient">
+          {RULES_MOTTO}
+        </p>
+      </div>
+    </article>
+  );
+}

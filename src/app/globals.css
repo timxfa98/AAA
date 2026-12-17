@@ -1,0 +1,136 @@
+@import "tailwindcss";
+
+/*
+ * ARAM Night – Design Tokens
+ * Grundfarben: Dunkelblau & Schwarz · Akzente: Eisblau & Türkis · Highlights: Gold
+ */
+@theme {
+  --color-abyss-950: #010a13;
+  --color-abyss-900: #050f1c;
+  --color-abyss-850: #091428;
+  --color-abyss-800: #0a1a30;
+  --color-abyss-700: #11253f;
+  --color-abyss-600: #1a3352;
+  --color-abyss-500: #2a4a6e;
+
+  --color-ice-100: #e6f7ff;
+  --color-ice-200: #c6ecfb;
+  --color-ice-300: #8fd8f5;
+  --color-ice-400: #5bc6ee;
+  --color-ice-500: #2aa8dc;
+
+  --color-hextech-300: #5ff0e0;
+  --color-hextech-400: #0ac8b9;
+  --color-hextech-500: #0397ab;
+  --color-hextech-700: #005a82;
+
+  --color-gold-100: #f0e6d2;
+  --color-gold-300: #e2c98f;
+  --color-gold-400: #c8aa6e;
+  --color-gold-500: #c89b3c;
+  --color-gold-700: #785a28;
+
+  --color-win: #2ee59d;
+  --color-loss: #ff5c6c;
+  --color-maybe: #ffa14a;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-cinzel), Georgia, serif;
+
+  --animate-snow: snow 18s linear infinite;
+  --animate-glow: glow 3.5s ease-in-out infinite;
+  --animate-rise: rise 0.5s ease-out both;
+
+  @keyframes snow {
+    from { background-position: 0 0, 0 0, 0 0; }
+    to { background-position: 120px 900px, -80px 600px, 40px 400px; }
+  }
+  @keyframes glow {
+    0%, 100% { opacity: 0.55; }
+    50% { opacity: 1; }
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html {
+  background: var(--color-abyss-950);
+}
+
+body {
+  color: var(--color-ice-100);
+  background:
+    radial-gradient(1200px 600px at 15% -10%, rgb(10 200 185 / 0.10), transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, rgb(42 168 220 / 0.12), transparent 55%),
+    radial-gradient(800px 600px at 50% 120%, rgb(200 155 60 / 0.06), transparent 60%),
+    linear-gradient(180deg, var(--color-abyss-900), var(--color-abyss-950) 60%);
+  background-attachment: fixed;
+}
+
+/* Fallender Schnee – Howling-Abyss-Atmosphäre */
+.snowfall {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  opacity: 0.35;
+  background-image:
+    radial-gradient(1.5px 1.5px at 20px 30px, #fff, transparent),
+    radial-gradient(1px 1px at 80px 120px, #cfefff, transparent),
+    radial-gradient(2px 2px at 150px 60px, #e6f7ff, transparent);
+  background-size: 200px 200px, 160px 160px, 260px 260px;
+  animation: var(--animate-snow);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snowfall { animation: none; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* Gold-Rahmen im Stil des LoL-Clients */
+.hextech-frame {
+  position: relative;
+  border: 1px solid rgb(120 90 40 / 0.55);
+  background:
+    linear-gradient(180deg, rgb(17 37 63 / 0.72), rgb(5 15 28 / 0.86));
+  box-shadow:
+    inset 0 1px 0 rgb(240 230 210 / 0.06),
+    0 10px 30px -12px rgb(0 0 0 / 0.8);
+  backdrop-filter: blur(6px);
+}
+.hextech-frame::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgb(200 170 110 / 0.7), transparent 35%, transparent 65%, rgb(10 200 185 / 0.45));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.text-gold-gradient {
+  background: linear-gradient(180deg, #f0e6d2 0%, #c8aa6e 55%, #785a28 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.text-ice-gradient {
+  background: linear-gradient(180deg, #ffffff 0%, #8fd8f5 60%, #0ac8b9 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+::selection {
+  background: rgb(10 200 185 / 0.35);
+}
