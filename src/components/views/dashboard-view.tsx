@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarClock, Clock, Gamepad2, ScrollText, Swords, Trophy, Users } from "lucide-react";
+import { CalendarClock, Clock, Gamepad2, Swords, Trophy, Users } from "lucide-react";
 import Link from "next/link";
 import { AaaStatusCard } from "@/components/aaa-status-card";
 import { useData } from "@/components/data-provider";
@@ -13,7 +13,6 @@ import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { openSlots } from "@/lib/aaa";
 import { MAX_GROUP_SIZE } from "@/lib/config";
-import { RULES, RULES_MOTTO, RULES_TEASER } from "@/lib/rules";
 import { computeStats } from "@/lib/stats";
 import { checkAaaGate, formatDateDE, minutesUntilEvening, todayInZone } from "@/lib/time";
 import { aaaWinsOn, allEveningViews, myRegistrationStatus, pickCurrentEvening } from "@/lib/views";
@@ -165,32 +164,7 @@ function DashboardContent() {
         <StatTile icon={<Swords />} value={stats.completedEvenings} label="Erfolgreiche AAA-Abende" />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-3">
-        {/* Regeln */}
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <ScrollText className="size-5 text-gold-400" /> Die heiligen AAA-Regeln
-            </CardTitle>
-          </CardHeader>
-          <p className="mb-4 text-ice-200">{RULES_TEASER}</p>
-          <ul className="grid gap-2 sm:grid-cols-2">
-            {RULES.map((r) => (
-              <li key={r.paragraph}>
-                <Link
-                  href={`/regeln#p${r.paragraph}`}
-                  className="flex items-center gap-2 rounded-md border border-abyss-600/60 bg-abyss-900/50 px-3 py-2 text-sm transition-colors hover:border-gold-400/60 hover:text-gold-100"
-                >
-                  <span className="font-display text-gold-400">§ {r.paragraph}</span> {r.title}
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-4 font-display text-sm font-bold uppercase tracking-[0.25em] text-gold-gradient">
-            {RULES_MOTTO}
-          </p>
-        </Card>
-
+      <div className="grid gap-4">
         {/* Serien-Historie */}
         <Card>
           <CardHeader>
@@ -198,7 +172,7 @@ function DashboardContent() {
               <Trophy className="size-5 text-gold-400" /> AAA-Bilanz
             </CardTitle>
           </CardHeader>
-          <dl className="grid grid-cols-2 gap-3 text-sm">
+          <dl className="grid grid-cols-2 gap-3 text-sm md:grid-cols-4">
             <Metric label="AAA-Siege gesamt" value={stats.totalAaaWins} />
             <Metric label="AAA-Partien" value={stats.aaaGamesPlayed} />
             <Metric label="Warm-ARAMs" value={stats.warmGamesPlayed} />

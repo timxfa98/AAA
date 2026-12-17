@@ -1,4 +1,4 @@
-# Spezifikation – ARAM Night: The AAA Experience
+# Spezifikation – ARAM am Abend: The AAA Experience
 
 Verbindliche Projektspezifikation, abgeleitet aus der Anforderungsliste. Dient Menschen und KI-Coding-Agenten
 als Referenz. Die README beschreibt Installation und Betrieb.

@@ -17,7 +17,7 @@ const evening = (over: Partial<Evening> = {}): Evening => ({
   id: "e1",
   date: "2026-12-18",
   startTime: "18:00",
-  title: "ARAM Night",
+  title: "ARAM am Abend",
   notes: null,
   registrationOpen: true,
   startedAt: null,

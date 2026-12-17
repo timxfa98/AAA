@@ -80,7 +80,7 @@ function OrganizerContent() {
         <ActionForm action={commands.createEvening} className="space-y-4">
           <div>
             <Label htmlFor="title">Titel</Label>
-            <Input id="title" name="title" required maxLength={80} defaultValue="ARAM Night" />
+            <Input id="title" name="title" required maxLength={80} defaultValue="ARAM am Abend" />
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>

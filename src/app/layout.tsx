@@ -9,7 +9,7 @@ const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const cinzel = Cinzel({ variable: "--font-cinzel", subsets: ["latin"], weight: ["500", "600", "700"] });
 
 export const metadata: Metadata = {
-  title: { default: "ARAM Night – The AAA Experience", template: "%s · ARAM Night" },
+  title: { default: "ARAM am Abend – The AAA Experience", template: "%s · ARAM am Abend" },
   description:
     "Ein Abend. Fünf Spieler. Ein Ziel. Der Sieg. – ARAM-Abende organisieren, AAA-Serien verfolgen, Regeln einhalten.",
 };
@@ -32,7 +32,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </main>
         </DataProvider>
         <footer className="relative z-10 border-t border-abyss-700/60 py-6 text-center text-xs uppercase tracking-[0.2em] text-ice-300/50">
-          ARAM Night · Unofficial Community Project
+          ARAM am Abend · Unofficial Community Project
           <span className="mt-1 block normal-case tracking-normal text-ice-300/35">
             Nicht mit Riot Games verbunden. League of Legends ist eine Marke von Riot Games, Inc.
           </span>

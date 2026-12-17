@@ -16,7 +16,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 <!-- END:nextjs-agent-upgrade -->
 
-## Projekt: ARAM Night – The AAA Experience
+## Projekt: ARAM am Abend – The AAA Experience
 
 - Verbindliche Fachspezifikation: `SPECIFICATION.md`; Installation/Betrieb: `README.md`.
 - Spielregeln (18-Uhr-Regel, Warm-ARAM, AAA-Abschluss, Gruppen) liegen als reine Funktionen in `src/lib/aaa.ts` und

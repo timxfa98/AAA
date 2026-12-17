@@ -1,4 +1,4 @@
--- ARAM Night – The AAA Experience
+-- ARAM am Abend – The AAA Experience
 -- Datenbankschema für Supabase (PostgreSQL)
 --
 -- Die Webseite läuft statisch auf GitHub Pages und spricht direkt mit Supabase (öffentlicher Anon-Key).

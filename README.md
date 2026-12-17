@@ -1,4 +1,4 @@
-# ARAM Night – The AAA Experience
+# ARAM am Abend – The AAA Experience
 
 > Ein Abend. Fünf Spieler. Ein Ziel. Der Sieg.
 

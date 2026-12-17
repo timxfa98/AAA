@@ -1,4 +1,5 @@
 import { AbyssHero } from "@/components/abyss-hero";
+import { Rulebook } from "@/components/rulebook";
 import { DashboardView } from "@/components/views/dashboard-view";
 
 export default function DashboardPage() {
@@ -15,6 +16,8 @@ export default function DashboardPage() {
           Ein Abend. Fünf Spieler. Ein Ziel. Der Sieg.
         </p>
       </AbyssHero>
+      {/* Das Wichtigste zuerst: das verbindliche Regelwerk */}
+      <Rulebook level={2} />
       <DashboardView />
     </div>
   );
