@@ -1,8 +1,6 @@
 import { Swords } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
-import { NavLinks } from "./nav-links";
-import { SessionBadge } from "./session-ui";
 
 export function SiteHeader() {
   return (
@@ -17,13 +15,11 @@ export function SiteHeader() {
           </span>
         </Link>
         <div className="ml-auto flex items-center gap-3">
-          <SessionBadge />
           <Badge variant="win" pulse className="hidden md:inline-flex">
             Community Online
           </Badge>
         </div>
       </div>
-      <NavLinks />
     </header>
   );
 }

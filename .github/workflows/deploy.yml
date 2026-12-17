@@ -37,11 +37,6 @@ jobs:
         env:
           # Projektseite: https://<user>.github.io/<repo>/
           PAGES_BASE_PATH: /${{ github.event.repository.name }}
-          # Unter Settings → Secrets and variables → Actions → Variables eintragen.
-          # Fehlen sie, läuft die Seite im Demo-Modus (Daten nur im eigenen Browser).
-          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
-          NEXT_PUBLIC_APP_TIMEZONE: ${{ vars.APP_TIMEZONE || 'Europe/Berlin' }}
 
       - uses: actions/upload-pages-artifact@v3
         with:

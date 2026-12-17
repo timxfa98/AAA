@@ -8,7 +8,7 @@ export default function NotFound() {
       <h1 className="mt-4 font-display text-2xl text-gold-100">In den Abgrund gefallen</h1>
       <p className="mt-2 text-ice-300/80">Diese Seite existiert nicht – wie ein Heal-Relikt, das jemand anderes geklaut hat.</p>
       <Link href="/" className={buttonVariants({ variant: "gold", className: "mt-6" })}>
-        Zurück zur Lobby
+        Zurück zum Regelwerk
       </Link>
     </div>
   );

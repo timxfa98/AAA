@@ -1,9 +1,9 @@
-import { Cog, Scale, ScrollText } from "lucide-react";
+import { Scale, ScrollText } from "lucide-react";
 import { RULES, RULES_MOTTO } from "@/lib/rules";
 
 /**
  * Das vollständige Regelwerk. `level` = Überschriftenebene des Titels
- * (1 auf /regeln, 2 auf der Startseite unter dem Hero).
+ * (2 auf der Startseite unter dem Titelbild).
  */
 export function Rulebook({ level = 1 }: { level?: 1 | 2 }) {
   // Die letzte Regel („Allgemeine Gültigkeit“) steht als Schlusswort unter allen anderen.
@@ -41,11 +41,6 @@ export function Rulebook({ level = 1 }: { level?: 1 | 2 }) {
                 </ul>
               )}
             </div>
-            {rule.enforced && (
-              <p className="mt-2 inline-flex items-center gap-2 rounded-md border border-hextech-500/40 bg-hextech-400/5 px-2.5 py-1 text-xs text-hextech-300">
-                <Cog className="size-3.5" /> Technisch durchgesetzt: {rule.enforced}
-              </p>
-            )}
           </li>
         ))}
       </ol>

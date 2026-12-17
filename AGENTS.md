@@ -18,12 +18,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## Projekt: ARAM am Abend – The AAA Experience
 
-- Verbindliche Fachspezifikation: `SPECIFICATION.md`; Installation/Betrieb: `README.md`.
-- Spielregeln (18-Uhr-Regel, Warm-ARAM, AAA-Abschluss, Gruppen) liegen als reine Funktionen in `src/lib/aaa.ts` und
-  `src/lib/time.ts` und sind in `src/lib/aaa.test.ts` getestet. Regeländerungen immer dort und mit Test.
-- Die App ist ein statischer Export für GitHub Pages (`output: "export"`): keine Server Actions, keine
-  Route Handlers, kein `cookies()`, keine dynamischen Routen-Segmente (Detailseiten über Query-Parameter).
-- Aktionen laufen im Browser über `src/lib/data/commands.ts`; Datenzugriff nur über `src/lib/data/`
-  (Supabase oder Demo/localStorage). Jede Regel/Berechtigung MUSS zusätzlich in der Datenbank erzwungen werden
-  (RLS, Trigger, RPC) – der Anon-Key ist öffentlich. Schemaänderungen als neue Datei in `supabase/migrations/`.
-- Vor dem Commit: `npm test`, `npm run lint`, `npm run build`.
+- Reine Regelwerk-Seite (eine Seite: Titelbild + Regelwerk), statischer Export für GitHub Pages
+  (`output: "export"`, `basePath` aus `PAGES_BASE_PATH`). Keine Server-Features, keine Datenbank.
+- Regeltexte stehen ausschließlich in `src/lib/rules.ts`; die letzte Regel ist immer „Allgemeine Gültigkeit“.
+- Vor dem Commit: `npm test`, `npm run lint`, `npm run typecheck`, `npm run build`.
