@@ -15,9 +15,7 @@ export default function HomePage() {
           Ein Abend. Fünf Spieler. Ein Ziel. Der Sieg.
         </p>
       </AbyssHero>
-      <div className="mx-auto max-w-3xl">
-        <Rulebook level={2} />
-      </div>
+      <Rulebook level={2} />
     </div>
   );
 }
