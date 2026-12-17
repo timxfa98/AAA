@@ -1,7 +1,7 @@
 /**
  * Das AAA-System – reine Funktionen ohne Datenbankzugriff, damit die Regeln testbar sind.
  */
-import { MAX_GROUP_SIZE, REQUIRED_AAA_WINS } from "./config";
+import { MAX_GROUP_SIZE } from "./config";
 import type {
   Evening,
   EveningStatus,
@@ -18,9 +18,17 @@ export interface SeriesState {
   games: Game[];
   warmGame: Game | null;
   aaaGames: Game[];
+  /** AAA-Siege insgesamt (über alle Durchgänge) */
   aaaWins: number;
   aaaLosses: number;
-  /** Serie erfolgreich abgeschlossen (mindestens ein AAA-Sieg) */
+  /** Durchgang der Serie: 1 = erstes AAA, 2+ = Neustart wegen neuer Spieler (§ 7) */
+  round: number;
+  /** AAA-Spiele des aktuellen (bzw. gerade gewonnenen) Durchgangs */
+  roundGames: Game[];
+  roundLosses: number;
+  /** Spieler, die nach dem letzten AAA-Sieg neu in die Gruppe gekommen sind (§ 7) */
+  newcomerIds: string[];
+  /** Serie erfolgreich abgeschlossen: letzter AAA-Sieg und seitdem kein neuer Spieler */
   completed: boolean;
   /** Was als Nächstes gespielt wird bzw. Endzustand */
   mode: SeriesMode;
@@ -34,14 +42,32 @@ export interface SeriesState {
  * - Das erste Spiel ist immer das Warm-ARAM (§ 2) – ein Sieg zählt nicht.
  * - Danach läuft die AAA-Serie, Niederlagen beenden sie nicht.
  * - Ein AAA-Sieg schließt die Serie ab (§ 1).
+ * - § 7: Ist nach dem letzten AAA-Sieg ein neuer Spieler in der Gruppe (`roster` = aktuelle
+ *   Gruppenmitglieder), beginnt das AAA für die ganze Gruppe von vorne – ohne neues Warm-ARAM.
+ *   Ohne `roster` (z. B. für beendete Abende/Statistik) wird kein Neustart erkannt.
  */
-export function computeSeries(groupNo: number, allGames: Game[]): SeriesState {
+export function computeSeries(groupNo: number, allGames: Game[], roster?: string[]): SeriesState {
   const games = allGames.filter((g) => g.groupNo === groupNo).sort((a, b) => a.seq - b.seq);
   const warmGame = games.find((g) => g.type === "warm") ?? null;
   const aaaGames = games.filter((g) => g.type === "aaa");
   const aaaWins = aaaGames.filter((g) => g.result === "win").length;
   const aaaLosses = aaaGames.filter((g) => g.result === "loss").length;
-  const completed = aaaWins >= REQUIRED_AAA_WINS;
+
+  const lastGame = games.at(-1);
+  const endsWithWin = lastGame?.type === "aaa" && lastGame.result === "win";
+  const newcomerIds =
+    endsWithWin && roster ? roster.filter((id) => !lastGame.playerIds.includes(id)) : [];
+  const completed = endsWithWin && newcomerIds.length === 0;
+
+  // Durchgänge: jeder AAA-Sieg beendet einen Durchgang.
+  let lastWinIdx = -1;
+  aaaGames.forEach((g, i) => {
+    if (g.result === "win" && i < aaaGames.length - 1) lastWinIdx = i;
+  });
+  const roundGames =
+    endsWithWin && newcomerIds.length > 0 ? [] : aaaGames.slice(lastWinIdx + 1);
+  const round = aaaWins + (completed ? 0 : 1);
+  const roundLosses = roundGames.filter((g) => g.result === "loss").length;
 
   const firstWinIdx = aaaGames.findIndex((g) => g.result === "win");
   const lossesBeforeWin = firstWinIdx === -1 ? null : firstWinIdx;
@@ -58,6 +84,10 @@ export function computeSeries(groupNo: number, allGames: Game[]): SeriesState {
     aaaGames,
     aaaWins,
     aaaLosses,
+    round,
+    roundGames,
+    roundLosses,
+    newcomerIds,
     completed,
     mode,
     nextGameType: completed ? null : nextGameType(games),
@@ -68,6 +98,11 @@ export function computeSeries(groupNo: number, allGames: Game[]): SeriesState {
 /** Das erste Spiel einer Gruppe ist automatisch das Warm-ARAM, alle weiteren sind AAA. */
 export function nextGameType(groupGames: Game[]): GameType {
   return groupGames.length === 0 ? "warm" : "aaa";
+}
+
+/** Aktuelle Spieler-IDs einer Gruppe (für den Neustart nach § 7). */
+export function groupRoster(groups: Group[], groupNo: number): string[] {
+  return groups.find((g) => g.groupNo === groupNo)?.members.map((m) => m.player.id) ?? [];
 }
 
 export interface GroupMember {

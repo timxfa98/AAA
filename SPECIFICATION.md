@@ -16,7 +16,8 @@ zu bilden und das humorvolle, aber verbindliche AAA-Regelwerk festzuhalten **und
 | Gruppe | Bis zu 5 angemeldete Spieler eines Abends, gebildet in Anmeldereihenfolge |
 | Warm-ARAM | Erstes Spiel einer Gruppe an einem Abend. Zählt nie als AAA-Sieg |
 | AAA-Serie | Alle Spiele einer Gruppe nach dem Warm-ARAM. Läuft bis zum ersten Sieg |
-| Abgeschlossen (Serie) | Die Serie hat ≥ 1 AAA-Sieg (`REQUIRED_AAA_WINS = 1`) |
+| Abgeschlossen (Serie) | Letztes Spiel ist ein AAA-Sieg (`REQUIRED_AAA_WINS = 1`) und seitdem kam kein neuer Spieler in die Gruppe |
+| Durchgang | Teil einer Serie bis zu einem AAA-Sieg. Ein neuer Spieler nach dem Sieg startet Durchgang 2, 3, … (§ 7) |
 
 ## 3. Fachregeln
 
@@ -24,8 +25,13 @@ zu bilden und das humorvolle, aber verbindliche AAA-Regelwerk festzuhalten **und
    das Datum des Abends erreicht und es mindestens 18:00 Uhr ist. Abende in der Vergangenheit dürfen gestartet
    werden (Nachträge), zukünftige nicht. Dieselbe Prüfung gilt bei jeder Spielerfassung.
 2. **Warm-ARAM (§ 2):** Das erste Spiel einer Gruppe erhält automatisch Typ `warm`, alle weiteren `aaa`.
-3. **AAA-Pflicht (§ 1):** Niederlagen lassen die Serie aktiv. Der erste AAA-Sieg schließt sie ab; danach werden für
-   diese Gruppe keine Spiele mehr angenommen.
+3. **AAA-Pflicht (§ 1):** Niederlagen lassen die Serie aktiv. Ein AAA-Sieg schließt sie ab; danach werden für
+   diese Gruppe keine Spiele mehr angenommen – außer nach § 7.
+3a. **Neue Spieler in der Lobby (§ 7):** Ist nach dem letzten AAA-Sieg ein Spieler in die Gruppe eingeteilt, der in
+   der Aufstellung dieses Siegs (`games.player_ids`) nicht vorkam, ist die Serie wieder offen: neuer Durchgang
+   (0 / 1), kein neues Warm-ARAM. Abmeldungen lösen keinen Neustart aus. Ein begonnener Durchgang muss auch dann
+   bis zum Sieg gespielt werden, wenn der neue Spieler wieder geht. Für beendete Abende wird kein Neustart
+   berechnet; die Einschreibung bleibt bis zum Beenden des Abends möglich.
 4. **Gruppen:** Angemeldete Spieler werden nach Zeitpunkt der (letzten) Statusänderung auf „angemeldet“ sortiert und in
    Blöcke à 5 geteilt. „Vielleicht“/„Abgemeldet“ zählen nicht.
 5. **Abend-Status:** `abgeschlossen` (beendet oder alle Gruppen-Serien gewonnen) › `aktiv` (gestartet) ›
@@ -46,10 +52,11 @@ registrations id, evening_id → evenings, player_id → players,
 games         id, evening_id → evenings, group_no, seq, type ∈ {warm, aaa}, result ∈ {win, loss},
               player_ids uuid[] (Schnappschuss der Gruppe), created_at,
               unique(evening_id, group_no, seq), check((seq = 1) = (type = 'warm')),
-              unique index: ein AAA-Sieg pro (evening_id, group_no)
+              (player_ids wird beim Einfügen serverseitig auf die aktuelle Gruppe gesetzt)
 ```
 
-SQL: `supabase/migrations/0001_init.sql` (inkl. Trigger für § 6 und Spielsperre nach Abschluss, RLS ohne Policies).
+SQL: `supabase/migrations/0001_init.sql` (Schema, RLS, Trigger für § 6) und `0002_neue_spieler_in_der_lobby.sql`
+(§ 7: `group_roster()`, Spielsperre nach Abschluss mit Neustart bei neuen Spielern).
 
 ## 5. Rollen & Rechte
 
@@ -69,7 +76,7 @@ Die Rechte werden per Row Level Security erzwungen (Seite ist statisch, der Anon
 | `/` | Hero, nächster Abend (Spieler x/5, Fortschritt, Ein-Klick-Einschreibung), AAA-Status, Kennzahlen, Regeln, Bilanz |
 | `/abende` | Alle Abende (kommend + Historie) |
 | `/abend/?id=<uuid>` | Einschreibung, Gruppen, AAA-Status je Gruppe, Spielhistorie, Organisator-Werkzeuge |
-| `/regeln` | Vollständiges Regelwerk § 1–7 |
+| `/regeln` | Vollständiges Regelwerk § 1–8 |
 | `/statistik` | Globale Kennzahlen, Erfolgsquote pro Spieler, Serienliste |
 | `/organisator` | Login, Abend planen |
 
@@ -109,6 +116,7 @@ dezente Hover-Glows, Schneefall-Overlay (deaktiviert bei `prefers-reduced-motion
 - [x] AAA kann vor 18:00 Uhr nicht gestartet werden
 - [x] AAA bleibt nach Niederlagen aktiv
 - [x] AAA wird nach einem Sieg abgeschlossen
+- [x] Neuer Spieler nach dem Sieg → AAA beginnt für die Lobby von vorne (§ 7)
 - [x] Regelwerk jederzeit einsehbar
 - [x] Ergebnisse werden dauerhaft gespeichert (Supabase)
 - [x] Erreichbar über GitHub Pages (automatisches Deployment per GitHub Actions)

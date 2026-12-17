@@ -38,11 +38,13 @@ export function GamePanel({
         <p className="text-sm text-ice-300/70">Noch keine Spiele erfasst.</p>
       ) : (
         <ol className="space-y-2">
-          {series.games.map((g) => (
-            <li
-              key={g.id}
-              className="flex items-center gap-3 rounded-lg border border-abyss-600/60 bg-abyss-900/50 px-3 py-2"
-            >
+          {series.games.map((g, i) => {
+            const prev = series.games[i - 1];
+            const restart = prev?.type === "aaa" && prev.result === "win";
+            return (
+            <li key={g.id} className="space-y-2">
+              {restart && <RestartMarker />}
+              <div className="flex items-center gap-3 rounded-lg border border-abyss-600/60 bg-abyss-900/50 px-3 py-2">
               <span className="w-6 font-display text-gold-400">{g.seq}</span>
               <GameTypeBadge type={g.type} />
               <ResultBadge result={g.result} />
@@ -50,8 +52,15 @@ export function GamePanel({
                 <span className="text-xs text-ice-300/60">zählt nicht</span>
               )}
               <span className="ml-auto text-xs text-ice-300/60">{formatTimeDE(g.createdAt)} Uhr</span>
+              </div>
             </li>
-          ))}
+            );
+          })}
+          {series.newcomerIds.length > 0 && (
+            <li>
+              <RestartMarker />
+            </li>
+          )}
         </ol>
       )}
 
@@ -94,5 +103,16 @@ export function GamePanel({
         </div>
       )}
     </Card>
+  );
+}
+
+/** Trennlinie in der Historie: neuer Spieler in der Lobby → AAA von vorne (§ 7). */
+function RestartMarker() {
+  return (
+    <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-maybe">
+      <span className="h-px flex-1 bg-maybe/40" />
+      Neuer Spieler · AAA von vorne (§ 7)
+      <span className="h-px flex-1 bg-maybe/40" />
+    </p>
   );
 }

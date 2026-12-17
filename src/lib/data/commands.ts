@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { assignGroups, computeSeries, gameRecordingError, nextGameType } from "../aaa";
+import { assignGroups, computeSeries, gameRecordingError, groupRoster, nextGameType } from "../aaa";
 import { checkAaaGate, todayInZone } from "../time";
 import {
   createEveningSchema,
@@ -174,14 +174,15 @@ export function createCommands(ctx: CommandContext) {
       const snap = ctx.snapshot();
       const e = requireEvening(input.eveningId);
       const games = snap.games.filter((g) => g.eveningId === e.id);
-      const series = computeSeries(input.groupNo, games);
+      const groups = assignGroups(
+        snap.registrations.filter((r) => r.eveningId === e.id),
+        snap.players,
+      );
+      const group = groups.find((g) => g.groupNo === input.groupNo);
+      const series = computeSeries(input.groupNo, games, groupRoster(groups, input.groupNo));
       const gate = checkAaaGate(e.date, new Date());
       const error = gameRecordingError(e, series, gate.allowed, gate.reason);
       if (error) throw new DomainError(error);
-      const group = assignGroups(
-        snap.registrations.filter((r) => r.eveningId === e.id),
-        snap.players,
-      ).find((g) => g.groupNo === input.groupNo);
       if (!group && series.games.length === 0)
         throw new DomainError(`Gruppe ${input.groupNo} hat keine angemeldeten Spieler.`);
 
@@ -199,7 +200,9 @@ export function createCommands(ctx: CommandContext) {
           ? "Warm-ARAM gewonnen – zählt aber nicht (§ 2). Jetzt beginnt das AAA!"
           : "Warm-ARAM verloren. Aufgewärmt ist aufgewärmt – jetzt beginnt das AAA!";
       return input.result === "win"
-        ? "AAA-SIEG! Die Serie ist erfolgreich abgeschlossen. 🏆"
+        ? series.round > 1
+          ? "AAA-SIEG! Auch der Neustart ist geschafft – Serie abgeschlossen. 🏆"
+          : "AAA-SIEG! Die Serie ist erfolgreich abgeschlossen. 🏆"
         : "Niederlage. Die AAA-Serie bleibt aktiv – weiter geht's (§ 1).";
     }),
 

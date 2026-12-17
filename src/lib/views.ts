@@ -4,6 +4,7 @@
 import {
   assignGroups,
   computeSeries,
+  groupRoster,
   eveningStatus,
   relevantGroupNumbers,
   type Group,
@@ -50,7 +51,10 @@ export function buildEveningView(snapshot: Snapshot, evening: Evening, now: Date
   const games = snapshot.games.filter((g) => g.eveningId === evening.id);
   const byId = new Map(snapshot.players.map((p) => [p.id, p]));
   const groups = assignGroups(registrations, snapshot.players);
-  const series = relevantGroupNumbers(groups, games).map((n) => computeSeries(n, games));
+  // § 7: Neustart bei neuen Spielern nur für Abende, die noch nicht beendet wurden.
+  const series = relevantGroupNumbers(groups, games).map((n) =>
+    computeSeries(n, games, evening.closedAt ? undefined : groupRoster(groups, n)),
+  );
   const withPlayer = (status: RegistrationStatus) =>
     registrations
       .filter((r) => r.status === status && byId.has(r.playerId))

@@ -62,6 +62,16 @@ export const RULES: Rule[] = [
   },
   {
     paragraph: 7,
+    title: "Neue Spieler in der Lobby",
+    body: [
+      "Tritt ein neuer Spieler der AAA-Lobby bei und entscheidet sich zu spielen, nimmt er automatisch am AAA teil und muss es – wie alle anderen (§ 1) – bis zum Sieg zu Ende spielen.",
+      "Haben die Spieler seiner Lobby ihr AAA bereits abgeschlossen, beginnt das AAA für die ganze Lobby von vorne – gemeinsam mit dem neuen Spieler. Ein erneutes Warm-ARAM gibt es dabei nicht.",
+    ],
+    enforced:
+      "Wird nach dem AAA-Sieg ein neuer Spieler als „Angemeldet“ in die Gruppe eingeteilt, startet ihre Serie automatisch neu (0 / 1).",
+  },
+  {
+    paragraph: 8,
     title: "Allgemeine Gültigkeit",
     body: [
       "Die Regeln gelten für alle Teilnehmer gleichermaßen. Ausreden, Diskussionen und individuelle Interpretationen sind nicht zulässig.",

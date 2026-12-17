@@ -88,7 +88,7 @@ function EveningDetail() {
 
       <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
         <section className="space-y-4">
-          {status !== "abgeschlossen" && (
+          {!evening.closedAt && (
             <Card>
               <CardHeader>
                 <CardTitle>Einschreibung</CardTitle>

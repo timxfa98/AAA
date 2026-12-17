@@ -86,7 +86,7 @@ function DashboardContent() {
                 </ul>
               )}
 
-              {current.status !== "abgeschlossen" && (
+              {!current.evening.closedAt && (
                 <div className="mt-5 border-t border-abyss-600/60 pt-4">
                   <SignupPanel
                     eveningId={current.evening.id}

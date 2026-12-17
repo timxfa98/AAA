@@ -1,3 +1,4 @@
+import { assignGroups, computeSeries, groupRoster } from "../aaa";
 import { DEMO_PASSWORD } from "../config";
 import type { Evening, Player, Registration, RegistrationStatus } from "../types";
 import { EMPTY_SNAPSHOT, type Snapshot } from "../views";
@@ -170,7 +171,9 @@ export const demoSource: DataSource = {
       const group = db.games.filter((g) => g.eveningId === input.eveningId && g.groupNo === input.groupNo);
       if (input.seq !== group.length + 1)
         throw new DomainError("Der Spielstand hat sich geändert. Bitte neu laden.");
-      if (group.some((g) => g.type === "aaa" && g.result === "win"))
+      // § 1 / § 7: nach einem AAA-Sieg nur weiter, wenn ein neuer Spieler in der Gruppe ist
+      const groups = assignGroups(db.registrations.filter((r) => r.eveningId === input.eveningId), db.players);
+      if (computeSeries(input.groupNo, group, groupRoster(groups, input.groupNo)).completed)
         throw new DomainError("Die AAA-Serie ist bereits abgeschlossen.");
       if ((input.seq === 1) !== (input.type === "warm"))
         throw new DomainError("Nur das erste Spiel eines Abends ist ein Warm-ARAM.");

@@ -6,7 +6,8 @@ import { RULES, RULES_MOTTO } from "@/lib/rules";
  * (1 auf /regeln, 2 auf der Startseite unter dem Hero).
  */
 export function Rulebook({ level = 1 }: { level?: 1 | 2 }) {
-  const general = RULES.find((r) => r.paragraph === 7)!;
+  // Die letzte Regel („Allgemeine Gültigkeit“) steht als Schlusswort unter allen anderen.
+  const general = RULES.at(-1)!;
   const Title = level === 1 ? "h1" : "h2";
   const Section = level === 1 ? "h2" : "h3";
   return (
@@ -23,7 +24,7 @@ export function Rulebook({ level = 1 }: { level?: 1 | 2 }) {
       </header>
 
       <ol className="space-y-6">
-        {RULES.filter((r) => r.paragraph !== 7).map((rule) => (
+        {RULES.filter((r) => r !== general).map((rule) => (
           <li key={rule.paragraph} id={`p${rule.paragraph}`} className="scroll-mt-28">
             <Section className="font-display text-xl font-semibold text-gold-100">
               <span className="text-gold-400">§ {rule.paragraph}</span> – {rule.title}
@@ -52,7 +53,7 @@ export function Rulebook({ level = 1 }: { level?: 1 | 2 }) {
       <div className="mt-8 border-t border-gold-700/50 pt-6">
         <Section className="flex items-center gap-2 font-display text-xl font-semibold text-gold-100">
           <Scale className="size-5 text-gold-400" />
-          <span className="text-gold-400">§ 7</span> – {general.title}
+          <span className="text-gold-400">§ {general.paragraph}</span> – {general.title}
         </Section>
         <p className="mt-2 text-base text-ice-100/90">{general.body[0]}</p>
         <p className="mt-8 text-center font-display text-xl font-bold uppercase tracking-[0.25em] text-gold-gradient">

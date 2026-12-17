@@ -135,6 +135,58 @@ describe("§ 1 – Die AAA-Pflicht", () => {
   });
 });
 
+describe("§ 7 – Neue Spieler in der Lobby", () => {
+  const p = (ids: string[]) => ({ playerIds: ids });
+  const wonWith = (ids: string[]) => {
+    seq = 0;
+    return [game("warm", "loss", p(ids)), game("aaa", "loss", p(ids)), game("aaa", "win", p(ids))];
+  };
+
+  it("bleibt abgeschlossen, solange niemand Neues dazukommt", () => {
+    const s = computeSeries(1, wonWith(["a", "b"]), ["a", "b"]);
+    expect(s.completed).toBe(true);
+    expect(s.round).toBe(1);
+    expect(s.roundLosses).toBe(1);
+  });
+
+  it("Abmeldungen nach dem Sieg starten nichts neu", () => {
+    expect(computeSeries(1, wonWith(["a", "b"]), ["a"]).completed).toBe(true);
+  });
+
+  it("neuer Spieler nach dem Sieg → AAA beginnt für alle von vorne (ohne Warm-ARAM)", () => {
+    const s = computeSeries(1, wonWith(["a", "b"]), ["a", "b", "c"]);
+    expect(s.completed).toBe(false);
+    expect(s.mode).toBe("aaa");
+    expect(s.newcomerIds).toEqual(["c"]);
+    expect(s.round).toBe(2);
+    expect(s.roundGames).toHaveLength(0);
+    expect(s.nextGameType).toBe("aaa");
+    expect(gameRecordingError(evening({ startedAt: "x" }), s, true, "")).toBeNull();
+  });
+
+  it("der neue Durchgang läuft bis zum nächsten Sieg, Niederlagen beenden ihn nicht", () => {
+    const games = wonWith(["a", "b"]);
+    games.push(game("aaa", "loss", p(["a", "b", "c"])));
+    let s = computeSeries(1, games, ["a", "b", "c"]);
+    expect(s.completed).toBe(false);
+    expect(s.round).toBe(2);
+    expect(s.roundLosses).toBe(1);
+
+    // Auch wenn der Neue wieder geht: der begonnene Durchgang muss beendet werden.
+    expect(computeSeries(1, games, ["a", "b"]).completed).toBe(false);
+
+    games.push(game("aaa", "win", p(["a", "b", "c"])));
+    s = computeSeries(1, games, ["a", "b", "c"]);
+    expect(s.completed).toBe(true);
+    expect(s.aaaWins).toBe(2);
+    expect(s.lossesBeforeWin).toBe(1);
+  });
+
+  it("ohne Kader (beendete Abende, Statistik) zählt der letzte Sieg", () => {
+    expect(computeSeries(1, wonWith(["a"])).completed).toBe(true);
+  });
+});
+
 describe("Gruppen à 5 Spieler", () => {
   const players: Player[] = Array.from({ length: 12 }, (_, i) => ({
     id: `p${i + 1}`,

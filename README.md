@@ -16,10 +16,10 @@ Inoffizielles Community-Projekt, nicht mit Riot Games verbunden. Alle Grafiken s
 | Dashboard | Nächster Abend, AAA-Status `0 / 1`, Spieler `x / 5`, freie Plätze, 18-Uhr-Ampel, Spielmodus, Regel-Kurzfassung, AAA-Bilanz |
 | Einschreibung | Summoner Name ohne Registrierung, Status *Angemeldet / Vielleicht / Abgemeldet*, Ein-Klick-Einschreibung auf bekannten Geräten, selbst ein- und austragen |
 | Gruppen | Automatisch à 5 Spieler in Anmeldereihenfolge; ab dem 6. Spieler entsteht Gruppe 2 usw. |
-| AAA-System | 1. Spiel = Warm-ARAM (Sieg zählt nicht), danach AAA-Serie bis zum ersten Sieg; Niederlagen beenden sie nicht |
+| AAA-System | 1. Spiel = Warm-ARAM (Sieg zählt nicht), danach AAA-Serie bis zum ersten Sieg; Niederlagen beenden sie nicht. Kommt nach dem Sieg ein neuer Spieler in die Gruppe, beginnt das AAA für alle von vorne (§ 7) |
 | 18-Uhr-Regel | Abend starten und Spiele erfassen erst ab 18:00 Uhr (Europe/Berlin) – in der Oberfläche **und** in der Datenbank |
 | Ergebnisse | Sieg/Niederlage pro Gruppe, automatischer Abschluss nach AAA-Sieg, Rückgängig-Funktion, Spielhistorie pro Abend |
-| Regelwerk | Eigene Seite, § 1–7, Kennzeichnung der technisch durchgesetzten Regeln |
+| Regelwerk | Eigene Seite, § 1–8, Kennzeichnung der technisch durchgesetzten Regeln |
 | Statistik | Gespielte/erfolgreiche Abende, AAA-Siege, AAA-Partien, Warm-ARAMs, längste Niederlagenserie, Ø Niederlagen bis zum Sieg, Erfolgsquote pro Spieler |
 | Rollen | Gast, Spieler (Geräte-ID), Organisator & Administrator (Supabase Auth) |
 
@@ -55,7 +55,8 @@ Bis hierhin läuft die Seite im Demo-Modus.
 ### 2. Supabase anbinden (damit alle dieselben Daten sehen)
 
 1. Kostenloses Projekt auf <https://supabase.com> anlegen (Region z. B. Frankfurt).
-2. **SQL Editor** → Inhalt von [`supabase/migrations/0001_init.sql`](supabase/migrations/0001_init.sql) einfügen → *Run*.
+2. **SQL Editor** → nacheinander den Inhalt von [`0001_init.sql`](supabase/migrations/0001_init.sql) und
+   [`0002_neue_spieler_in_der_lobby.sql`](supabase/migrations/0002_neue_spieler_in_der_lobby.sql) einfügen → jeweils *Run*.
 3. **Organisator-Konto anlegen:** *Authentication → Users → Add user* (E-Mail + Passwort, „Auto Confirm User“).
    Danach im SQL Editor:
    ```sql
@@ -124,7 +125,8 @@ scripts/fix-static-export.mjs  Nachbearbeitung des Exports für GitHub Pages
 | --- | --- | --- |
 | § 6 18-Uhr-Regel | Start-Button gesperrt, `checkAaaGate` beim Start und bei jedem Spiel | Trigger `enforce_evening_start` (Serverzeit, Europe/Berlin) |
 | § 2 Warm-ARAM zuerst | `nextGameType` | Check `games_first_is_warm`, lückenlose `seq` per Trigger |
-| § 1 bis zum Sieg / Abschluss | `gameRecordingError` | Unique-Index `games_one_aaa_win`, Trigger `enforce_game_insert` |
+| § 1 bis zum Sieg / Abschluss | `gameRecordingError` | Trigger `enforce_game_insert` |
+| § 7 Neustart bei neuen Spielern | `computeSeries(…, roster)` | Trigger `enforce_game_insert` + `group_roster()` |
 | Max. 5 pro Gruppe | `assignGroups` | – (abgeleitet) |
 | Keine doppelten Anmeldungen | Meldung vor dem Speichern | `unique (evening_id, player_id)`, `players.name_key unique`, `sign_up` |
 | Rechte | Organisator-Bereich nur nach Login | RLS-Policies, `is_staff()` / `is_admin()` |
