@@ -10,7 +10,7 @@ Inoffizielles Community-Projekt, nicht mit Riot Games verbunden. Alle Grafiken s
 
 ## Inhalt
 
-Eine einzige Seite: Titelbild „The AAA Experience“ und darunter das vollständige Regelwerk (§ 1–8) mit Motto.
+Eine einzige Seite: Titelbild „The AAA Experience“ und darunter das vollständige Regelwerk (§ 1–9) mit Motto.
 Keine Anmeldung, keine Datenbank, keine Konten.
 
 Die Regeln stehen in [`src/lib/rules.ts`](src/lib/rules.ts). Eine Regel ändern oder ergänzen = diese Datei
@@ -56,7 +56,7 @@ src/
     rulebook.tsx           Darstellung des Regelwerks
     site-header.tsx
   lib/
-    rules.ts               Die Regeln (§ 1–8) und das Motto
+    rules.ts               Die Regeln (§ 1–9) und das Motto
 scripts/fix-static-export.mjs   Nachbearbeitung des Exports für GitHub Pages
 .github/workflows/deploy.yml    Build & Deploy auf GitHub Pages
 ```

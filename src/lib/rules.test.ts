@@ -12,7 +12,7 @@ describe("Regelwerk", () => {
 
   it("enthält die Kernregeln", () => {
     const titles = RULES.map((r) => r.title);
-    for (const t of ["Die AAA-Pflicht", "Das Warm-ARAM", "Die 18-Uhr-Regel", "Neue Spieler in der Lobby"])
+    for (const t of ["Die AAA-Pflicht", "Das Warm-ARAM", "Die 18-Uhr-Regel", "Neue Spieler in der Lobby", "Die AAA-Session"])
       expect(titles).toContain(t);
   });
 

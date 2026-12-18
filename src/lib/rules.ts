@@ -60,11 +60,25 @@ export const RULES: Rule[] = [
     title: "Neue Spieler in der Lobby",
     body: [
       "Tritt ein neuer Spieler der AAA-Lobby bei und entscheidet sich zu spielen, nimmt er automatisch am AAA teil und muss es – wie alle anderen (§ 1) – bis zum Sieg zu Ende spielen.",
-      "Haben die Spieler seiner Lobby ihr AAA bereits abgeschlossen, beginnt das AAA für die ganze Lobby von vorne – gemeinsam mit dem neuen Spieler. Ein erneutes Warm-ARAM gibt es dabei nicht.",
+      "Haben die Spieler seiner Lobby ihr AAA bereits abgeschlossen, beginnt das AAA für die ganze Lobby von vorne – gemeinsam mit dem neuen Spieler.",
+      "Auch der neue Spieler braucht sein Warm-ARAM (§ 2). Bevor er ins AAA einsteigt, gilt deshalb:",
+    ],
+    list: [
+      "Entweder spielt er sein Warm-ARAM vorher allein,",
+      "oder die ganze Lobby spielt gemeinsam ein neues Warm-ARAM.",
+      "Auch dieses Warm-ARAM zählt nicht zur AAA-Serie – ein Sieg ändert daran nichts.",
     ],
   },
   {
     paragraph: 8,
+    title: "Die AAA-Session",
+    body: [
+      "Das AAA ist an die Session gebunden: Es gilt für den Abend, an dem es begonnen wurde.",
+      "Solange eine AAA-Session läuft, hat das AAA Vorrang. Erst wenn es abgeschlossen ist, darf ARAM einfach nur zum Spaß gespielt werden.",
+    ],
+  },
+  {
+    paragraph: 9,
     title: "Allgemeine Gültigkeit",
     body: [
       "Die Regeln gelten für alle Teilnehmer gleichermaßen. Ausreden, Diskussionen und individuelle Interpretationen sind nicht zulässig.",
